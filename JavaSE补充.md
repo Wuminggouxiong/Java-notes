@@ -223,3 +223,87 @@ static修饰代码块时，代码块再类初始化阶段执行，且执行一�
 
 
 深拷贝和浅拷贝：
+
+- 浅拷贝指只赋值对象本身和期内部的值类型字段，但不会复制对象内部的引用类型字段。如果元对象内部有引用类型字段，就将引用赋值到新对象中，两个对象指向的是同一个对象。
+- 深拷贝指在赋值对象的同时，将对象内部的所有引用类型字段内容也复制一份，而不是共享引用。它会递归复制对象内部所有的引用类型的字段，生成一个全新的对象以及其内部的所有对象。
+
+
+
+----------------
+
+
+
+泛型是在定义类、接口或者方法时，先用一个类型参数来表示具体的数据类型，等使用时再指定。
+
+它解决了两个问题：一是复用代码，二是把类型检查提前到编译阶段。
+
+
+
+Java泛型通过类型擦除来实现。编译期检查类型，生成字节码时擦除，把类型参数替换成上界，没有指定上界就替换成Object，在必要位置插入类型转换。
+
+```java
+List<String> list1 = new ArrayList<>();
+List<Integer> list2 = new ArrayList<>();
+System.out.println(list1.getClass() == list2.getClass()); // true
+```
+
+在运行时都是`ArrayList`的实例，泛型参数不在实例对象里。泛型信息只保留在类、字段、方法等声明元数据里，可以通过反射读取，但不会附在普通对象实例上。
+
+
+
+- 泛型类型参数只能使用引用类型如`List<Integer>`
+
+- 泛型不变性，Integer是Number的子类，但`List<Integer>`不是`List<Number>`的子类。泛型上限`<? extends 数据类型>`用于读取数据，泛型下限`<? super 数据类型>`用于写入数据。
+
+
+
+----------------------
+
+
+
+Java创建对象：
+
+- 使用new关键字
+
+- 通过Java的反射API，在运行时动态创建对象。这种方式不需要在编译时知道具体的类
+
+  - `MyClass obj=(MyClass)Class.forName("com.example.MyClass").getDeclaredConstructor().newInstance();`只能调用无参公有构造器，且会抛出受检异常。
+
+  - ```java
+    Constructor<MyClass> constructor=MyClass.class.getConstructor();
+    MyClass obj=constructor.newInstance();
+    ```
+
+- 使用clone()方法：通过实现`Cloneable`接口并重写`Object`类的`clone()`方法，基于现有对象创建一个副本对象。默认浅拷贝。
+
+- 反序列化：通过`ObjectInputStream`从一个字节流（文件或网络）中重建一个对象。注意，被序列化的类需要实现`Serializable`这个标记接口，表示可以被序列化。
+
+  ```java
+  public class Person implements Serializable{
+      private String name;
+      //...
+  }
+  
+  public class Main{
+      psvma{
+          Person personToSave=new Person("111");
+          
+          //序列化对象到文件
+          try(ObjectOutputStream oos=new ObjectOutputStream(new FileOutputStream("person.dat"))){//在节点流（基础流）外包装一个处理流（包装流）
+              oos.writeObject(personToSave);
+          }catch(){
+              //。。。
+          }
+          
+          //从文件反序列化到对象
+          try(ObjectInputStream ois=new ObjectInputStream(new FileInputStream("person.dat"))){
+              Person restoredPerson=(Person)ois.readObject();
+              restoredPerson.sayHello();
+          }catch(){
+              //...
+          }
+      }
+  }
+  ```
+
+- 使用工厂模式，用一个方法来返回对象实例。`getInstance()`、`valueOf()`都是常见的工厂方法。有点是将对象的创建与使用分离，降低耦合，还可以隐藏创建对象的复杂逻辑。
